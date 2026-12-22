@@ -1,18 +1,31 @@
 const { defineConfig } = require('@playwright/test');
 
 module.exports = defineConfig({
-  testDir: 'tests/e2e',
-  reporter: [['list'], ['html', { open: 'never' }]],
+  testDir: './tests/e2e',
+
+  reporter: [
+    ['list'],
+    ['html', { open: 'never' }]
+  ],
+
+  fullyParallel: false,
+  workers: 1,
+
   use: {
     baseURL: 'http://localhost:3000',
+    browserName: 'chromium',
+
     screenshot: 'only-on-failure',
-    // Sur votre poste : le navigateur Edge déjà installé.
-    // Dans GitHub Actions (variable CI définie) : le Chromium installé par Playwright.
+    trace: 'on-first-retry',
+
+    // Microsoft Edge localement, Chromium dans GitHub Actions
     channel: process.env.CI ? undefined : 'msedge',
   },
+
   webServer: {
     command: 'npm start',
     url: 'http://localhost:3000/menu',
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
+    timeout: 60000,
   },
 });

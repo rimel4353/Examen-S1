@@ -1,27 +1,54 @@
 /**
- * pricing.js : calcul du total d'une commande (RG-05 et RG-06). Les montants sont en centimes.
+ * pricing.js : calcul du total d'une commande (RG-05 et RG-06).
+ * Tous les montants sont en centimes.
  *
  * computeTotal({ lines, promoApplied })
- *   lines        : [{ type, priceCents, quantity }]
- *   promoApplied : vrai si le code promo ETU10 est utilisé
- *   Renvoie { subtotal, coffeeDiscount, promoDiscount, total } :
- *   - subtotal       : somme des lignes, sans aucune réduction
- *   - coffeeDiscount : le prix d'un café si la commande contient un plat et un café, sinon 0
- *   - promoDiscount  : 10 % de (subtotal - coffeeDiscount) si le code est utilisé, sinon 0
- *   - total          : subtotal - coffeeDiscount - promoDiscount
+ *
+ * subtotal       : somme des articles sans réduction
+ * coffeeDiscount : prix du premier café offert
+ * promoDiscount  : réduction de 10 % après la formule café
+ * total          : montant final à payer
  */
 
 function computeTotal({ lines, promoApplied }) {
-  const subtotal = lines.reduce((sum, line) => sum + line.priceCents * line.quantity, 0);
 
-  const hasMeal = lines.some((line) => line.type === 'plat');
-  const drink = lines.find((line) => line.type === 'boisson');
-  const coffeeDiscount = hasMeal && drink ? drink.priceCents * drink.quantity : 0;
+  // Calcul du sous-total
+  const subtotal = lines.reduce(
+    (sum, line) => sum + line.priceCents * line.quantity,
+    0
+  );
 
+  // Vérifier si la commande contient au moins un plat
+  const hasMeal = lines.some(
+    (line) => line.type === 'plat'
+  );
+
+  // Rechercher le café
+  const coffee = lines.find(
+    (line) => line.type === 'boisson'
+  );
+
+  // RG-05 : offrir seulement le premier café
+  const coffeeDiscount =
+    hasMeal && coffee ? coffee.priceCents : 0;
+
+  // Total après la formule café
   const afterOffer = subtotal - coffeeDiscount;
-  const promoDiscount = promoApplied ? subtotal / 10 : 0;
 
-  return { subtotal, coffeeDiscount, promoDiscount, total: afterOffer - promoDiscount };
+  // RG-06 : appliquer ETU10 après la formule café
+  const promoDiscount = promoApplied
+    ? Math.round(afterOffer * 0.10)
+    : 0;
+
+  // Total final
+  const total = afterOffer - promoDiscount;
+
+  return {
+    subtotal,
+    coffeeDiscount,
+    promoDiscount,
+    total
+  };
 }
 
 module.exports = { computeTotal };
