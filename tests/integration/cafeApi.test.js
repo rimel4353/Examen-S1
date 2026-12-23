@@ -14,7 +14,6 @@ describe('BuvetteCampus - Tests integration API PostgreSQL', () => {
     send: jest.fn(async () => {})
   };
 
-  // Démarrer une vraie base PostgreSQL
   beforeAll(async () => {
     container = await new PostgreSqlContainer('postgres:16-alpine')
       .start();
